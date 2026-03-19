@@ -1,0 +1,39 @@
+# Node
+node_modules/
+dist/
+build/
+.npm
+package-lock.json
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+venv/
+env/
+.venv/
+
+# Android / Java
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+bin/
+gen/
+out/
+app/build/
+.gradle/
+local.properties
+.idea/
+*.iml
+*.jks
+*.keystore
+
+# Logs & temp
+*.log
+tmp/
+temp/
+.DS_Store

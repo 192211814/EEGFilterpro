@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">EEGFilterPro</string>
+    <string-array name="reference_electrodes">
+        <item>Cz (Vertex)</item>
+        <item>Fz</item>
+        <item>Pz</item>
+    </string-array>
+</resources>

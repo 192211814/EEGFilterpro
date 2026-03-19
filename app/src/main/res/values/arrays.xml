@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="time_scale_options">
+        <item>1s</item>
+        <item>5s</item>
+        <item>10s</item>
+    </string-array>
+    
+    <string-array name="gain_options">
+        <item>5µV/mm</item>
+        <item>10µV/mm</item>
+        <item>20µV/mm</item>
+    </string-array>
+</resources>

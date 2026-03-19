@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.EEGFilterPro"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RegistrationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ResetPasswordActivity"
+            android:exported="false" />
+        <activity
+            android:name=".VerificationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".NewPasswordActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".NewProjectActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProjectsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProjectOverviewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".UploadDataActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ValidationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SignalMetadataActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SelectChannelsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".FrequencySpectrumActivity"
+            android:exported="false" />
+        <activity
+            android:name=".InterferenceDetectionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SignalQualityActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SelectFilterTypeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ConfirmationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".HelpSupportActivity"
+            android:exported="false" />
+        <activity
+            android:name=".GuideDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".LogoutActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DeleteAccountActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".EditProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SignalAnalysisActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MultiChannelViewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".FirParametersActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CutoffFrequencyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".FilterOrderActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProcessingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".FilteredResultActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SignalComparisonActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SaveFileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PrivacyPolicyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DataConsentActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DigitalSignalViewerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RawSignalPreviewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".IirParametersActivity"
+            android:exported="false" />
+        <activity
+            android:name=".NotchConfigurationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SelectFilterImplementationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MultiChannelEegActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MultiChannelActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>
