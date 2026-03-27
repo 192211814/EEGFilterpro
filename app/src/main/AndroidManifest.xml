@@ -162,6 +162,13 @@
         <activity
             android:name=".MultiChannelActivity"
             android:exported="false" />
+        <activity
+            android:name=".SavedFolderActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SavedFileAnalysisActivity"
+            android:exported="false" />
     </application>
+
 
 </manifest>

@@ -136,55 +136,87 @@ async def update_profile(
     current_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    user_id = current_user.get("user_id")
-    print(f"DEBUG: update_profile called for user_id: {user_id}")
-    
-    db_user = db.query(models.User).filter(models.User.id == user_id).first()
-    if not db_user:
-        print(f"DEBUG: User not found for id: {user_id}")
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    # Update fields
-    db_user.name = first_name.strip()
-    db_user.phone = phone if phone else ""
-    db_user.institution = institution if institution else ""
-    db_user.department = department if department else ""
-    
-    # Handle optional image upload
-    if profile_image and profile_image.filename:
-        # Create directory if it doesn't exist
-        upload_dir = "static/profiles"
-        if not os.path.exists(upload_dir):
-            os.makedirs(upload_dir)
-            
-        # Create unique filename
-        file_extension = os.path.splitext(profile_image.filename)[1]
-        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"profile_{db_user.id}_{timestamp}{file_extension}"
-        file_path = os.path.join(upload_dir, filename)
+    try:
+        user_id = current_user.get("user_id")
+        img_info = "Status: Initiated"
         
-        # Save file
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(profile_image.file, buffer)
+        # PERSISTENT LOGGING
+        BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        log_file = os.path.join(BASE_DIR, "debug_log.txt")
+        with open(log_file, "a") as lf:
+            lf.write(f"\n[{datetime.datetime.now()}] Update for user {user_id}\n")
             
-        # Update database with relative path
-        db_user.profile_image = f"profiles/{filename}"
-    
-    db.commit()
-    db.refresh(db_user)
-    
-    return {
-        "status": "success",
-        "message": "Profile updated successfully",
-        "user": {
-            "id": db_user.id,
-            "name": db_user.name,
-            "email": db_user.email,
-            "institution": db_user.institution,
-            "department": db_user.department,
-            "profile_image": db_user.profile_image
+        print(f"DEBUG: update_profile called for user_id: {user_id}")
+        
+        db_user = db.query(models.User).filter(models.User.id == user_id).first()
+        if not db_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # Update text fields
+        db_user.name = (first_name or "").strip().strip('"')
+        db_user.phone = (phone or "").strip().strip('"')
+        db_user.institution = (institution or "").strip().strip('"')
+        db_user.department = (department or "").strip().strip('"')
+        
+        # Handle optional image upload
+        if profile_image and profile_image.filename:
+            img_info = f"Received image: {profile_image.filename}"
+            try:
+                # Determine absolute paths
+                BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                upload_dir = os.path.join(BASE_DIR, "static", "profiles")
+                os.makedirs(upload_dir, exist_ok=True)
+                
+                # Unique timestamped filename
+                file_extension = os.path.splitext(profile_image.filename)[1]
+                timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+                filename = f"profile_{db_user.id}_{timestamp}{file_extension}"
+                file_path = os.path.join(upload_dir, filename)
+                
+                with open(log_file, "a") as lf:
+                    lf.write(f"Saving image to: {file_path}\n")
+                content = await profile_image.read()
+                if len(content) > 0:
+                    with open(file_path, "wb") as f:
+                        f.write(content)
+                    
+                    if os.path.exists(file_path):
+                        db_user.profile_image = f"profiles/{filename}"
+                        img_info += f" | Saved to: {filename}"
+                    else:
+                        img_info += " | WRITE FAILED"
+                else:
+                    img_info += " | EMPTY CONTENT"
+            except Exception as e:
+                img_info += f" | SAVE ERROR: {str(e)}"
+            finally:
+                await profile_image.close()
+        else:
+            img_info = "No image received in request"
+        
+        db.commit()
+        db.refresh(db_user)
+        
+        return {
+            "status": "success",
+            "message": f"Profile sync successful | {img_info}",
+            "user": {
+                "id": db_user.id,
+                "name": db_user.name,
+                "email": db_user.email,
+                "phone": db_user.phone,
+                "department": db_user.department,
+                "institution": db_user.institution,
+                "profile_image": db_user.profile_image
+            }
         }
-    }
+    except Exception as e:
+        import traceback
+        return {
+            "status": "error",
+            "message": f"DIAGNOSTIC_FAILURE: {str(e)}",
+            "traceback": traceback.format_exc()
+        }
 
 @router.post("/forgot-password")
 async def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):

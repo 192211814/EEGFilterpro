@@ -36,7 +36,7 @@ export default function Login() {
         <div className="auth-wrapper">
             <div className="auth-card glass-panel">
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                    <Activity size={48} color="#8367C7" />
+                    <Activity size={48} color="var(--primary-color)" />
                     <h2 className="title-main mt-4" style={{ fontSize: '2rem' }}>Welcome Back</h2>
                     <p style={{ color: 'var(--text-muted)' }}>Login to EEGFilterPro Web</p>
                 </div>

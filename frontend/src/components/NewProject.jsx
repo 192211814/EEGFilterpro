@@ -46,7 +46,7 @@ export default function NewProject() {
 
             <div className="glass-panel" style={{ padding: '2.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', marginBottom: '2rem' }}>
-                    <div style={{ backgroundColor: 'rgba(131, 103, 199, 0.1)', padding: '0.75rem', borderRadius: '12px', marginRight: '1rem' }}>
+                    <div style={{ backgroundColor: 'rgba(108, 92, 231, 0.1)', padding: '0.75rem', borderRadius: '12px', marginRight: '1rem' }}>
                         <FolderPlus size={32} color="var(--primary-color)" />
                     </div>
                     <h2 style={{ fontSize: '1.75rem', fontWeight: '700' }}>Create New Project</h2>

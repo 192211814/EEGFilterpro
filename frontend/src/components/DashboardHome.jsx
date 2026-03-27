@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Activity, Zap, ShieldAlert, Cpu, Folder, ArrowRight, Plus, Loader, Database, Clock, Monitor } from 'lucide-react';
-import { listProjects, getSystemStatus } from '../api';
+import { listProjects, getSystemStatus, listFiles } from '../api';
 
 export default function DashboardHome() {
     const [userData, setUserData] = useState(null);
     const [recentProjects, setRecentProjects] = useState([]);
+    const [recentFiles, setRecentFiles] = useState([]);
     const [systemStatus, setSystemStatus] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [filesLoading, setFilesLoading] = useState(true);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -22,16 +24,19 @@ export default function DashboardHome() {
         setLoading(true);
         try {
             const token = localStorage.getItem('token');
-            const [projectsData, statusData] = await Promise.all([
+            const [projectsData, statusData, filesData] = await Promise.all([
                 listProjects(token),
-                getSystemStatus(token)
+                getSystemStatus(token),
+                listFiles(token)
             ]);
             setRecentProjects(projectsData.projects.slice(0, 5));
             setSystemStatus(statusData);
+            setRecentFiles(filesData.files || []);
         } catch (err) {
             console.error(err);
         } finally {
             setLoading(false);
+            setFilesLoading(false);
         }
     };
 
@@ -48,8 +53,8 @@ export default function DashboardHome() {
             <div className="glass-panel" style={{
                 padding: '2.5rem',
                 marginBottom: '2rem',
-                background: 'linear-gradient(135deg, rgba(131, 103, 199, 0.05), rgba(255, 255, 255, 0.7))',
-                border: '1px solid rgba(131, 103, 199, 0.1)'
+                background: 'linear-gradient(135deg, rgba(108, 92, 231, 0.05), rgba(255, 255, 255, 0.7))',
+                border: '1px solid rgba(108, 92, 231, 0.1)'
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
@@ -103,7 +108,7 @@ export default function DashboardHome() {
                                         onMouseEnter={e => {
                                             e.currentTarget.style.transform = 'translateX(5px)';
                                             e.currentTarget.style.borderColor = 'var(--primary-color)';
-                                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(131, 103, 199, 0.1)';
+                                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(108, 92, 231, 0.1)';
                                         }}
                                         onMouseLeave={e => {
                                             e.currentTarget.style.transform = 'translateX(0)';
@@ -112,7 +117,7 @@ export default function DashboardHome() {
                                         }}
                                     >
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                                            <div style={{ backgroundColor: 'rgba(131, 103, 199, 0.08)', padding: '0.75rem', borderRadius: '10px' }}>
+                                            <div style={{ backgroundColor: 'rgba(108, 92, 231, 0.08)', padding: '0.75rem', borderRadius: '10px' }}>
                                                 <Folder size={20} color="var(--primary-color)" />
                                             </div>
                                             <div>
@@ -125,6 +130,53 @@ export default function DashboardHome() {
                                         <ArrowRight size={18} color="var(--primary-color)" />
                                     </div>
                                 ))}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="glass-panel">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                <Database size={24} color="var(--primary-color)" /> Files
+                            </h3>
+                        </div>
+
+                        {filesLoading ? (
+                            <div style={{ display: 'flex', justifyContent: 'center', padding: '3rem' }}><Loader className="animate-spin" /></div>
+                        ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                                {recentFiles.length === 0 ? (
+                                    <div style={{ textAlign: 'center', padding: '3rem', background: '#F8FAFC', borderRadius: '12px', border: '1px dashed #E2E8F0' }}>
+                                        <p style={{ color: 'var(--text-muted)' }}>No data files yet.</p>
+                                    </div>
+                                ) : (
+                                    recentFiles.slice(0, 20).map(file => (
+                                        <div
+                                            key={file.id}
+                                            style={{
+                                                padding: '1rem', background: 'white', borderRadius: '12px',
+                                                border: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                                            }}
+                                        >
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                                                <Activity size={18} color="var(--primary-color)" />
+                                                <div>
+                                                    <h4 style={{ fontSize: '0.95rem', fontWeight: 600 }}>{file.filename}</h4>
+                                                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                                        {file.size_mb} MB • {new Date(file.uploaded_at).toLocaleDateString()}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                className="btn btn-outline"
+                                                style={{ padding: '0.4rem 0.8rem', fontSize: '0.75rem' }}
+                                                onClick={() => navigate(`/dashboard/process/${file.id}`)}
+                                            >
+                                                View Details & Process
+                                            </button>
+                                        </div>
+                                    ))
+                                )}
                             </div>
                         )}
                     </div>
@@ -177,7 +229,7 @@ export default function DashboardHome() {
 
                     <div className="glass-panel" style={{ padding: '1.5rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-                            <div style={{ backgroundColor: 'rgba(131, 103, 199, 0.1)', padding: '0.75rem', borderRadius: '10px' }}>
+                            <div style={{ backgroundColor: 'rgba(108, 92, 231, 0.1)', padding: '0.75rem', borderRadius: '10px' }}>
                                 <Database size={24} color="var(--primary-color)" />
                             </div>
                             <div>

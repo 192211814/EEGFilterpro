@@ -219,8 +219,8 @@ export async function compareSignals(token, fileId) {
     return response.json();
 }
 
-export async function downloadFile(token, fileId) {
-    const response = await fetch(`${API_BASE_URL}/download?file_id=${fileId}`, {
+export async function downloadFile(token, fileId, format = 'edf') {
+    const response = await fetch(`${API_BASE_URL}/download?file_id=${fileId}&format=${format}`, {
         method: 'GET',
         headers: {
             'Authorization': `Bearer ${token}`
@@ -317,3 +317,41 @@ export async function resetPassword(email, otp, new_password) {
 
     return response.json();
 }
+
+export async function saveProcessedFile(token, fileId, filterSettings, format = 'edf') {
+    const response = await fetch(`${API_BASE_URL}/save-processed`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+            file_id: parseInt(fileId),
+            filter_settings: filterSettings,
+            format: format
+        })
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Failed to save processed file');
+    }
+
+    return response.json();
+}
+
+export async function getAnalysisResult(token, fileId) {
+    const response = await fetch(`${API_BASE_URL}/final-analysis?file_id=${fileId}`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to fetch analysis result');
+    }
+
+    return response.json();
+}
+

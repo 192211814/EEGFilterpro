@@ -1,18 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --primary-color: #8367C7;
-  /* Light Purple Medical Theme */
-  --primary-light: #B4A0E5;
-  --primary-dark: #6343A1;
-  --bg-color: #F8F9FE;
-  --text-main: #2D3748;
-  --text-muted: #718096;
+  --primary-color: #000066;
+  /* Clinical Navy & White Theme */
+  --primary-light: #4D4D99;
+  --primary-dark: #00004D;
+  --bg-color: #FFFFFF;
+  --text-main: #000033;
+  --text-muted: #6B6B6B;
   --white: #FFFFFF;
-  --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 10px 15px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 20px 25px rgba(0, 0, 0, 0.1);
-  --border-radius: 16px;
+  --clinical-red: rgba(255, 0, 0, 0.1);
+  --shadow-sm: 0 4px 6px rgba(0, 0, 102, 0.04);
+  --shadow-md: 0 8px 16px rgba(0, 0, 102, 0.06);
+  --shadow-lg: 0 16px 32px rgba(0, 0, 102, 0.1);
+  --border-radius: 12px;
   --transition: all 0.3s ease;
 }
 
@@ -89,9 +90,9 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 600;
+  padding: 1rem 1.5rem;
+  border-radius: 16px;
+  font-weight: 700;
   cursor: pointer;
   transition: var(--transition);
   border: none;
@@ -100,15 +101,15 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  background: var(--primary-color);
   color: var(--white);
-  box-shadow: 0 4px 15px rgba(131, 103, 199, 0.4);
+  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(131, 103, 199, 0.5);
-  background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.4);
+  background: var(--primary-dark);
 }
 
 .btn-outline {
@@ -136,10 +137,10 @@ body {
 
 .form-control {
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: 1rem 1.25rem;
   font-size: 1rem;
-  border-radius: 8px;
-  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  border: 1px solid #E1E2E9;
   background-color: var(--white);
   transition: var(--transition);
   font-family: inherit;
@@ -187,10 +188,7 @@ h6 {
 
 .title-main {
   font-size: 2.5rem;
-  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--primary-color);
   margin-bottom: 1rem;
 }
 
@@ -229,7 +227,7 @@ h6 {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: radial-gradient(circle at top left, #EAE0F8, var(--bg-color));
+  background: var(--bg-color);
 }
 
 .auth-card {
@@ -245,7 +243,8 @@ h6 {
 .sidebar {
   width: 280px;
   background: var(--white);
-  border-right: 1px solid #E2E8F0;
+  border-right: none;
+  box-shadow: 4px 0 16px rgba(108, 92, 231, 0.05);
   padding: 2rem 1.5rem;
   display: flex;
   flex-direction: column;
@@ -255,5 +254,5 @@ h6 {
   flex: 1;
   padding: 2rem;
   overflow-y: auto;
-  background: #F4F6FB;
+  background: var(--bg-color);
 }

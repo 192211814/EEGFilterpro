@@ -26,7 +26,7 @@ export default function Settings() {
         {
             title: 'Account Settings',
             items: [
-                { label: 'Edit Profile', icon: User, action: () => navigate('/dashboard/profile'), color: '#8367C7' },
+                { label: 'Edit Profile', icon: User, action: () => navigate('/dashboard/profile'), color: 'var(--primary-color)' },
                 { label: 'Change Password', icon: Lock, action: () => { }, color: '#F59E0B' },
                 { label: 'Privacy & Security', icon: ShieldCheck, action: () => navigate('/dashboard/privacy'), color: '#10B981' },
             ]

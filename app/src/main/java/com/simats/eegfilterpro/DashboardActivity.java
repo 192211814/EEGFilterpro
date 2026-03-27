@@ -15,9 +15,9 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DashboardActivity extends AppCompatActivity implements ProjectAdapter.OnProjectDeleteListener {
+public class DashboardActivity extends AppCompatActivity implements FileAdapter.OnFileClickListener {
 
-    private ProjectAdapter adapter;
+    private FileAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,12 +27,7 @@ public class DashboardActivity extends AppCompatActivity implements ProjectAdapt
         RecyclerView recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        List<Project> projectList = new ArrayList<>();
-        adapter = new ProjectAdapter(projectList, this);
-        recyclerView.setAdapter(adapter);
-
-        // loadRecentProjects(); // Will be called in onResume
-
+        // Wait to set adapter in onResume
 
         Button newProjectButton = findViewById(R.id.button7);
         newProjectButton.setOnClickListener(v -> {
@@ -65,60 +60,33 @@ public class DashboardActivity extends AppCompatActivity implements ProjectAdapt
         });
     }
 
-    private void loadRecentProjects() {
-        com.simats.eegfilterpro.api.RetrofitClient.getInstance().getApiService()
-                .listProjects()
-                .enqueue(new retrofit2.Callback<com.simats.eegfilterpro.api.ApiModels.ProjectListResponse>() {
-                    @Override
-                    public void onResponse(retrofit2.Call<com.simats.eegfilterpro.api.ApiModels.ProjectListResponse> call, 
-                                           retrofit2.Response<com.simats.eegfilterpro.api.ApiModels.ProjectListResponse> response) {
-                        if (response.isSuccessful() && response.body() != null) {
-                            List<Project> recentProjects = new ArrayList<>();
-                            int count = 0;
-                            for (com.simats.eegfilterpro.api.ApiModels.ProjectInfo info : response.body().projects) {
-                                if (count >= 5) break;
-                                // Use subject_id and session in metadata if available
-                                String metadata = "ID: " + info.subjectId + " • " + info.session;
-                                recentProjects.add(new Project(info.id, info.name, metadata));
-                                count++;
-                            }
-                            adapter.updateData(recentProjects);
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(retrofit2.Call<com.simats.eegfilterpro.api.ApiModels.ProjectListResponse> call, Throwable t) {
-                        // Handle failure silently
-                    }
-                });
+    private void loadSavedFiles() {
+        List<String> files = com.simats.eegfilterpro.utils.StorageUtils.getSavedFiles(this);
+        
+        // Take up to 5 files to show in recent
+        List<String> recentFiles = new ArrayList<>();
+        int count = 0;
+        for (String file : files) {
+             if (count >= 5) break;
+             recentFiles.add(file);
+             count++;
+        }
+        
+        adapter = new FileAdapter(recentFiles, this);
+        RecyclerView recyclerView = findViewById(R.id.recyclerView);
+        recyclerView.setAdapter(adapter);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        loadRecentProjects();
+        loadSavedFiles();
     }
 
     @Override
-    public void onProjectDelete(Project project) {
-        com.simats.eegfilterpro.api.RetrofitClient.getInstance().getApiService()
-                .deleteProject(project.getId())
-                .enqueue(new retrofit2.Callback<com.simats.eegfilterpro.api.ApiModels.ProjectResponse>() {
-                    @Override
-                    public void onResponse(retrofit2.Call<com.simats.eegfilterpro.api.ApiModels.ProjectResponse> call, 
-                                           retrofit2.Response<com.simats.eegfilterpro.api.ApiModels.ProjectResponse> response) {
-                        if (response.isSuccessful()) {
-                            android.widget.Toast.makeText(DashboardActivity.this, "Project deleted", android.widget.Toast.LENGTH_SHORT).show();
-                            loadRecentProjects();
-                        } else {
-                            android.widget.Toast.makeText(DashboardActivity.this, "Delete failed", android.widget.Toast.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(retrofit2.Call<com.simats.eegfilterpro.api.ApiModels.ProjectResponse> call, Throwable t) {
-                        android.widget.Toast.makeText(DashboardActivity.this, "Error: " + t.getMessage(), android.widget.Toast.LENGTH_SHORT).show();
-                    }
-                });
+    public void onFileClick(String filename) {
+        Intent intent = new Intent(this, SavedFileAnalysisActivity.class);
+        intent.putExtra("filename", filename);
+        startActivity(intent);
     }
 }

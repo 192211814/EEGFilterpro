@@ -56,19 +56,18 @@ export default function DigitalViewer() {
     if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '5rem' }}><Loader className="animate-spin" size={48} color="var(--primary-color)" /></div>;
 
     return (
-        <div style={{ animation: 'fadeIn 0.5s ease-out' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <button onClick={() => navigate(-1)} className="btn btn-outline" style={{ padding: '0.5rem', borderRadius: '50%' }}>
+                    <button onClick={() => navigate(-1)} className="btn btn-outline" style={{ padding: '0.5rem', borderRadius: '50%', borderColor: '#000066', color: '#000066' }}>
                         <ChevronLeft size={20} />
                     </button>
                     <div>
-                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>Signal Validation</h2>
+                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#000066' }}>Clinical Signal Inspection</h2>
                         <p style={{ color: 'var(--text-muted)' }}>MNE-Python Verification: Multiplexer Data Sync OK</p>
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                    <div style={{ background: '#D1FAE5', color: '#065F46', padding: '0.5rem 1rem', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <div style={{ background: '#D1FAE5', color: '#065F46', padding: '0.5rem 1rem', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981' }} />
                         Validation Successful
                     </div>
@@ -79,10 +78,9 @@ export default function DigitalViewer() {
                                 onClick={() => setMode(m)}
                                 style={{
                                     padding: '0.5rem 1rem', borderRadius: '8px', border: 'none', cursor: 'pointer',
-                                    backgroundColor: mode === m ? 'white' : 'transparent',
-                                    color: mode === m ? 'var(--primary-color)' : 'var(--text-muted)',
+                                    backgroundColor: mode === m ? '#000066' : 'transparent',
+                                    color: mode === m ? 'white' : 'var(--text-muted)',
                                     fontWeight: mode === m ? 700 : 500,
-                                    boxShadow: mode === m ? '0 2px 4px rgba(0,0,0,0.05)' : 'none',
                                     transition: '0.2s'
                                 }}
                             >
@@ -94,10 +92,10 @@ export default function DigitalViewer() {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '3fr 1fr', gap: '2rem' }}>
-                <div className="glass-panel" style={{ padding: '1.5rem', height: '550px', display: 'flex', flexDirection: 'column' }}>
+                <div className="glass-panel" style={{ padding: '1.5rem', height: '550px', display: 'flex', flexDirection: 'column', background: '#FFFFFF', border: '1px solid rgba(255, 0, 0, 0.1)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem', alignItems: 'center' }}>
-                        <h3 style={{ fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <Monitor size={20} color="var(--primary-color)" /> Signal Inspection
+                        <h3 style={{ fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#000066' }}>
+                            <Monitor size={20} color="#000066" /> Temporal Analysis (µV)
                         </h3>
                         <div style={{ display: 'flex', gap: '1rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><MousePointer2 size={14} /> Click to highlight</span>
@@ -108,23 +106,23 @@ export default function DigitalViewer() {
                     <div style={{ flex: 1 }}>
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={data} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                                <CartesianGrid stroke="rgba(255, 0, 0, 0.1)" strokeDasharray="0" vertical={false} />
                                 <XAxis dataKey="sample" hide />
-                                <YAxis domain={['auto', 'auto']} label={{ value: 'µV', angle: -90, position: 'insideLeft' }} />
+                                <YAxis domain={['auto', 'auto']} stroke="#000066" label={{ value: 'Amplitude (µV)', angle: -90, position: 'insideLeft', offset: -10, fill: '#000066' }} />
                                 <Tooltip
-                                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
-                                    formatter={(val) => [`${val.toFixed(2)} µV`, 'Amplitude']}
+                                    contentStyle={{ borderRadius: '8px', border: '1px solid #000066' }}
+                                    formatter={(val) => [`${val.toFixed(2)} µV`, 'Point Amplitude']}
                                 />
-                                <ReferenceLine y={0} stroke="#94A3B8" strokeDasharray="3 3" />
+                                <ReferenceLine y={0} stroke="#4D4D99" strokeDasharray="3 3" />
                                 <Line
                                     type={mode === 'step' ? 'step' : mode}
                                     dataKey="val"
-                                    stroke="var(--primary-color)"
+                                    stroke="#000066"
                                     dot={mode === 'basis'}
-                                    strokeWidth={2}
+                                    strokeWidth={1.5}
                                     isAnimationActive={false}
                                 />
-                                <Brush dataKey="sample" height={30} stroke="var(--primary-light)" fill="#F8FAFC" />
+                                <Brush dataKey="sample" height={30} stroke="#4D4D99" fill="#F8FAFC" />
                             </LineChart>
                         </ResponsiveContainer>
                     </div>
@@ -170,6 +168,6 @@ export default function DigitalViewer() {
                     </div>
                 </div>
             </div>
-        </div>
+        </div >
     );
 }

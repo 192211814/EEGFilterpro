@@ -79,7 +79,7 @@ export default function Projects() {
                             onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
                         >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                                <div style={{ backgroundColor: 'rgba(131, 103, 199, 0.1)', padding: '0.75rem', borderRadius: '12px' }}>
+                                <div style={{ backgroundColor: 'rgba(108, 92, 231, 0.1)', padding: '0.75rem', borderRadius: '12px' }}>
                                     <Folder size={24} color="var(--primary-color)" />
                                 </div>
                                 <button

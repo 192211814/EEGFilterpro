@@ -29,7 +29,7 @@ export default function ForgotPassword() {
         <div className="auth-wrapper">
             <div className="auth-card glass-panel">
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                    <div style={{ backgroundColor: 'rgba(131, 103, 199, 0.1)', padding: '1rem', borderRadius: '50%', width: 'fit-content', margin: '0 auto' }}>
+                    <div style={{ backgroundColor: 'rgba(108, 92, 231, 0.1)', padding: '1rem', borderRadius: '50%', width: 'fit-content', margin: '0 auto' }}>
                         <Mail size={40} color="var(--primary-color)" />
                     </div>
                     <h2 className="title-main mt-4" style={{ fontSize: '1.75rem' }}>Forgot Password?</h2>

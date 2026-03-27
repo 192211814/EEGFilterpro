@@ -60,7 +60,7 @@ export default function Registration() {
         <div className="auth-wrapper">
             <div className="auth-card glass-panel" style={{ maxWidth: '500px' }}>
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                    <Activity size={40} color="#8367C7" />
+                    <Activity size={40} color="var(--primary-color)" />
                     <h2 className="title-main mt-4" style={{ fontSize: '1.75rem' }}>Create Account</h2>
                     <p style={{ color: 'var(--text-muted)' }}>Join EEGFilterPro Web Platform</p>
                 </div>

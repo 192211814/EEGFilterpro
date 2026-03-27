@@ -47,33 +47,26 @@ public class SaveFileActivity extends AppCompatActivity {
                 com.simats.eegfilterpro.utils.ProcessingAlertManager.showProgressAlert(this, "File Export", 80);
                 new android.os.Handler().postDelayed(() -> {
                     pd.dismiss();
+                    // Track saved file
+                    com.simats.eegfilterpro.utils.StorageUtils.addSavedFile(this, name);
+                    
                     com.simats.eegfilterpro.utils.ProcessingAlertManager.showCompletionAlert(this, "File Export (" + format.toUpperCase() + ")");
                     android.widget.Toast.makeText(this, 
                         "Successfully saved: " + name + "\nPath: " + locationPath.getText(), 
                         android.widget.Toast.LENGTH_LONG).show();
                     
-                    // Final Step: Ask if user wants to go to Home or Stay
-                    new android.app.AlertDialog.Builder(this)
-                        .setTitle("Save Complete")
-                        .setMessage("File has been saved to your device. Would you like to process another file?")
-                        .setPositiveButton("Process New", (dialog, which) -> {
-                            Intent intent = new Intent(SaveFileActivity.this, ValidationActivity.class);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                            startActivity(intent);
-                        })
-                        .setNegativeButton("View Folder", null)
-                        .show();
+                    // Auto-redirect to dashboard
+                    new android.os.Handler().postDelayed(() -> {
+                        Intent intent = new Intent(SaveFileActivity.this, DashboardActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                        finish();
+                    }, 500); // Wait 0.5s so user can read the toast slightly
                 }, 700);
+
             }, 800);
         });
 
-        Button confirmLogoutButton = findViewById(R.id.confirm_logout_button);
-        confirmLogoutButton.setOnClickListener(v -> {
-            Intent intent = new Intent(SaveFileActivity.this, LoginActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-            finish();
-        });
     }
 
     private String getSelectedFormat() {

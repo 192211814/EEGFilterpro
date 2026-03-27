@@ -2,6 +2,7 @@ from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from database import get_db
+from auth import get_current_user
 import models
 import os
 import shutil
@@ -69,8 +70,14 @@ async def upload_eeg(project_id: Optional[int] = None, file: UploadFile = File(.
 
 
 @router.get("/files")
-async def list_files(project_id: Optional[int] = None, db: Session = Depends(get_db)):
-    query = db.query(models.EEGFile)
+async def list_files(
+    project_id: Optional[int] = None, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    query = db.query(models.EEGFile).join(models.Project, models.EEGFile.project_id == models.Project.id)
+    query = query.filter(models.Project.user_id == current_user['user_id'])
+    
     if project_id:
         query = query.filter(models.EEGFile.project_id == project_id)
     

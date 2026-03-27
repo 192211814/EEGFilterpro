@@ -32,12 +32,12 @@ export default function LandingPage() {
             {/* Hero Section */}
             <section style={{
                 padding: '10rem 5% 5rem', textAlign: 'center',
-                background: 'radial-gradient(circle at top right, rgba(131, 103, 199, 0.05), transparent), radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.05), transparent)'
+                background: 'radial-gradient(circle at top right, rgba(108, 92, 231, 0.05), transparent), radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.05), transparent)'
             }}>
                 <div style={{ maxWidth: '900px', margin: '0 auto' }}>
                     <div style={{
                         display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-                        padding: '0.5rem 1rem', background: 'rgba(131, 103, 199, 0.1)',
+                        padding: '0.5rem 1rem', background: 'rgba(108, 92, 231, 0.1)',
                         borderRadius: '50px', color: 'var(--primary-color)', fontWeight: 700, fontSize: '0.85rem',
                         marginBottom: '2rem'
                     }}>

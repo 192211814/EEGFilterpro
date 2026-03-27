@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
-import { Activity, LayoutDashboard, User, Folder, LogOut, Settings, HelpCircle, Bell } from 'lucide-react';
+import { Activity, LayoutDashboard, User, Folder, LogOut, Settings, HelpCircle, Bell, Clock } from 'lucide-react';
 import { getProfile, API_BASE_URL } from '../api';
 
 export default function DashboardLayout() {
@@ -15,14 +15,21 @@ export default function DashboardLayout() {
             return;
         }
 
-        // Load fresh profile info
-        getProfile(token).then(data => {
-            setUser(data.user);
-            localStorage.setItem('user', JSON.stringify(data.user));
-        }).catch(() => {
-            const cached = localStorage.getItem('user');
-            if (cached) setUser(JSON.parse(cached));
-        });
+        const fetchUser = () => {
+            getProfile(token).then(data => {
+                setUser(data.user);
+                localStorage.setItem('user', JSON.stringify(data.user));
+            }).catch(() => {
+                const cached = localStorage.getItem('user');
+                if (cached) setUser(JSON.parse(cached));
+            });
+        };
+
+        fetchUser();
+
+        // Listen for profile updates from other components
+        window.addEventListener('storage', fetchUser);
+        return () => window.removeEventListener('storage', fetchUser);
     }, [navigate]);
 
     const handleLogout = () => {
@@ -34,6 +41,7 @@ export default function DashboardLayout() {
     const menuItems = [
         { path: '/dashboard', label: 'Home', icon: LayoutDashboard },
         { path: '/dashboard/projects', label: 'Projects', icon: Folder },
+        { path: '/dashboard/history', label: 'History', icon: Clock },
         { path: '/dashboard/profile', label: 'My Profile', icon: User },
     ];
 
@@ -69,8 +77,8 @@ export default function DashboardLayout() {
                                     style={{
                                         display: 'flex', alignItems: 'center', padding: '0.75rem 1rem',
                                         borderRadius: '12px',
-                                        backgroundColor: isActive ? 'rgba(131, 103, 199, 0.1)' : 'transparent',
-                                        color: isActive ? 'var(--primary-color)' : 'var(--text-muted)',
+                                        backgroundColor: isActive ? 'rgba(0, 0, 102, 0.1)' : 'transparent',
+                                        color: isActive ? '#000066' : 'var(--text-muted)',
                                         fontWeight: isActive ? 600 : 500,
                                         transition: 'var(--transition)'
                                     }}
@@ -95,7 +103,7 @@ export default function DashboardLayout() {
                                     style={{
                                         display: 'flex', alignItems: 'center', padding: '0.75rem 1rem',
                                         borderRadius: '12px',
-                                        backgroundColor: isActive ? 'rgba(131, 103, 199, 0.1)' : 'transparent',
+                                        backgroundColor: isActive ? 'rgba(108, 92, 231, 0.1)' : 'transparent',
                                         color: isActive ? 'var(--primary-color)' : 'var(--text-muted)',
                                         fontWeight: isActive ? 600 : 500
                                     }}
@@ -110,9 +118,9 @@ export default function DashboardLayout() {
 
                 <div style={{ marginTop: 'auto', paddingTop: '2rem' }}>
                     <div style={{ padding: '1.25rem', background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
-                        <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, overflow: 'hidden' }}>
+                        <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#000066', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, overflow: 'hidden' }}>
                             {user?.profile_image ? (
-                                <img src={`${API_BASE_URL}/static/${user.profile_image}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                <img src={`${API_BASE_URL}/static/${user.profile_image}?t=${Date.now()}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                             ) : (
                                 user?.name ? user.name.charAt(0).toUpperCase() : <User size={20} />
                             )}

@@ -2,14 +2,18 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+import os
 import traceback
 from database import init_db
 from routers import auth, upload, filter, analysis, project, system
 
 app = FastAPI(title="EEGFilterPro Backend")
 
-# Mount static files for profiles
-app.mount("/static", StaticFiles(directory="static"), name="static")
+# Mount static files using absolute path to avoid directory ambiguity
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+static_dir = os.path.join(BASE_DIR, "static")
+os.makedirs(static_dir, exist_ok=True)
+app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):

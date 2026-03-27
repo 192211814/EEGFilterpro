@@ -7,6 +7,7 @@ import DashboardLayout from './components/DashboardLayout.jsx';
 import DashboardHome from './components/DashboardHome.jsx';
 import Profile from './components/Profile.jsx';
 import Projects from './components/Projects.jsx';
+import History from './components/History.jsx';
 import NewProject from './components/NewProject.jsx';
 import ProjectDetail from './components/ProjectDetail.jsx';
 import SignalViewer from './components/SignalViewer.jsx';
@@ -33,6 +34,7 @@ function App() {
                     <Route index element={<DashboardHome />} />
                     <Route path="profile" element={<Profile />} />
                     <Route path="projects" element={<Projects />} />
+                    <Route path="history" element={<History />} />
                     <Route path="projects/new" element={<NewProject />} />
                     <Route path="projects/:id" element={<ProjectDetail />} />
                     <Route path="viewer/:fileId" element={<SignalViewer />} />

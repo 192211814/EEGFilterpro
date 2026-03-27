@@ -29,7 +29,7 @@ export default function HelpSupport() {
         {
             title: 'Detailed EEG Guide',
             icon: BookOpen,
-            color: '#8367C7',
+            color: 'var(--primary-color)',
             content: (
                 <div style={{ lineHeight: 1.6, color: 'var(--text-main)', fontSize: '0.95rem' }}>
                     <h4 style={{ color: 'var(--primary-dark)', marginBottom: '0.5rem' }}>1. Introduction to EEG</h4>
