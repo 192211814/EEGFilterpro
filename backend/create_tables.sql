@@ -60,8 +60,9 @@ CREATE TABLE IF NOT EXISTS analysis_results (
 -- Insert a dummy user for testing (matches models.py expectations)
 -- Default password is 'password123' (hashed)
 INSERT INTO users (name, email, password_hash) 
-SELECT * FROM (SELECT 'Admin User', 'admin@example.com', '$2b$12$LQv3c1yqBWVHxkd0Lq3uQuE3t8V2V2V2V2V2V2V2V2V2V2V2V2V2') AS tmp
+SELECT * FROM (SELECT 'Admin User', 'admin@example.com', '$2b$12$CmCk5z6TSZLdzNI1PAvEU.w/cDxniG3OIwR1pV41c3jqkRXm1a37i') AS tmp
 WHERE NOT EXISTS (
     SELECT email FROM users WHERE email = 'admin@example.com'
 ) LIMIT 1;
+
 
