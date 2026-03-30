@@ -1,6 +1,4 @@
-// Use the current hostname to handle localhost or network IPs automatically
-const hostname = window.location.hostname;
-export const API_BASE_URL = `http://${hostname}:8000`;
+export const API_BASE_URL = `http://180.235.121.253:8155`;
 
 export async function loginUser(email, password) {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {

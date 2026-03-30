@@ -29,9 +29,21 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str
 
+    @validator('password')
+    def validate_password(cls, v):
+        if len(v) > 72:
+            raise ValueError('Password cannot be longer than 72 characters')
+        return v
+
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+    @validator('password')
+    def validate_password(cls, v):
+        if len(v) > 72:
+            raise ValueError('Password cannot be longer than 72 characters')
+        return v
 
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr

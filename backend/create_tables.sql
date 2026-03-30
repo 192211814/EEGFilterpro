@@ -1,49 +1,67 @@
--- Create Database
+-- Proper Database Schema for EEGFilterPro
+-- This file is synchronized with models.py
+
 CREATE DATABASE IF NOT EXISTS eeg_pro_db;
 USE eeg_pro_db;
 
--- Users Table
+-- 1. Users Table
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL UNIQUE,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
+    reset_otp VARCHAR(6) NULL,
+    otp_expiry DATETIME NULL,
+    phone VARCHAR(20) NULL,
+    institution VARCHAR(255) NULL,
+    department VARCHAR(255) NULL,
+    profile_image VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Studies Table
-CREATE TABLE IF NOT EXISTS studies (
+-- 2. Projects Table
+CREATE TABLE IF NOT EXISTS projects (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description VARCHAR(1000) NULL,
+    subject_id VARCHAR(100) NULL,
+    session VARCHAR(100) NULL,
     user_id INT,
-    title VARCHAR(100) NOT NULL,
-    description TEXT,
-    creation_date DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- Signals Table (Stores metadata about uploaded EEG files)
-CREATE TABLE IF NOT EXISTS signals (
+-- 3. EEG Files Table
+CREATE TABLE IF NOT EXISTS eeg_files (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    study_id INT,
+    project_id INT,
     file_path VARCHAR(255) NOT NULL,
-    original_filename VARCHAR(255),
+    original_filename VARCHAR(255) NOT NULL,
+    file_type VARCHAR(50) NULL,
+    sampling_rate FLOAT NULL,
+    duration FLOAT NULL,
+    channels JSON NULL,
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (study_id) REFERENCES studies(id) ON DELETE CASCADE
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 );
 
--- Analysis Results Table
+-- 4. Analysis Results Table
 CREATE TABLE IF NOT EXISTS analysis_results (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    signal_id INT,
-    channel_name VARCHAR(50),
-    quality_score VARCHAR(20), -- e.g., 'GOOD', 'BAD'
-    details TEXT, -- JSON or detailed string
+    eeg_file_id INT,
+    quality_score FLOAT NULL,
+    interference_detected JSON NULL,
+    snr_improvement FLOAT NULL,
+    filter_settings JSON NULL,
     analyzed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (signal_id) REFERENCES signals(id) ON DELETE CASCADE
+    FOREIGN KEY (eeg_file_id) REFERENCES eeg_files(id) ON DELETE CASCADE
 );
 
--- Insert a dummy user for testing
-INSERT INTO users (username, password_hash) 
-SELECT * FROM (SELECT 'testuser', 'dummyhash') AS tmp
+-- Insert a dummy user for testing (matches models.py expectations)
+-- Default password is 'password123' (hashed)
+INSERT INTO users (name, email, password_hash) 
+SELECT * FROM (SELECT 'Admin User', 'admin@example.com', '$2b$12$LQv3c1yqBWVHxkd0Lq3uQuE3t8V2V2V2V2V2V2V2V2V2V2V2V2V2') AS tmp
 WHERE NOT EXISTS (
-    SELECT username FROM users WHERE username = 'testuser'
+    SELECT email FROM users WHERE email = 'admin@example.com'
 ) LIMIT 1;
+

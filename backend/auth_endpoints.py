@@ -33,12 +33,20 @@ class SignupRequest(BaseModel):
     def validate_password(cls, v):
         if len(v) < 6:
             raise ValueError('Password must be at least 6 characters')
+        if len(v) > 72:
+            raise ValueError('Password cannot be longer than 72 characters')
         return v
 
 
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+
+    @validator('password')
+    def validate_password(cls, v):
+        if len(v) > 72:
+            raise ValueError('Password cannot be longer than 72 characters')
+        return v
 
 
 class AuthResponse(BaseModel):
