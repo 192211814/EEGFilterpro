@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from auth import get_current_user
 from sqlalchemy.orm import Session
 from database import get_db
 import models
@@ -30,10 +31,18 @@ class FilterParams(BaseModel):
 _filtered_cache = {}
 
 @router.post("/apply-filter")
-async def apply_filter_endpoint(params: FilterParams, db: Session = Depends(get_db)):
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == params.file_id).first()
+async def apply_filter_endpoint(
+    params: FilterParams, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == params.file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="File not found")
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
 
     try:
         raw = read_eeg_file(eeg_file.file_path)
@@ -97,15 +106,29 @@ async def apply_filter_endpoint(params: FilterParams, db: Session = Depends(get_
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/filter-preview-params")
-async def get_filter_preview_params(file_id: int, filter_type: str, implementation: str, 
-                                    l_freq: float, h_freq: float, order: int = 4, 
-                                    window_type: str = 'hamming', taps: int = 151,
-                                    topology: str = 'butterworth', ripple: float = 1.0, 
-                                    q: float = 30.0, db: Session = Depends(get_db)):
+async def get_filter_preview_params(
+    file_id: int, 
+    filter_type: str, 
+    implementation: str, 
+    l_freq: float, 
+    h_freq: float, 
+    order: int = 4, 
+    window_type: str = 'hamming', 
+    taps: int = 151,
+    topology: str = 'butterworth', 
+    ripple: float = 1.0, 
+    q: float = 30.0, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
     """API to get ONLY the frequency response for the graph UI."""
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="File not found")
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
     
     # Ideally we'd just get fs from metadata, but let's read info
     raw = read_eeg_file(eeg_file.file_path)
@@ -125,10 +148,18 @@ async def get_filter_preview_params(file_id: int, filter_type: str, implementati
 
 
 @router.get("/filtered-preview")
-async def filtered_preview(file_id: int, db: Session = Depends(get_db)):
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+async def filtered_preview(
+    file_id: int, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="File not found")
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
 
     raw = read_eeg_file(eeg_file.file_path)
     if raw is None:

@@ -1,4 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
+from auth import get_current_user
+from typing import Optional
+
 from sqlalchemy.orm import Session
 from database import get_db
 import models
@@ -15,9 +18,17 @@ import shutil
 router = APIRouter(tags=["analysis"])
 
 @router.get("/analyze")
-async def analyze_file(filename: str, db: Session = Depends(get_db)):
-    # Search for the file in the DB
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.original_filename == filename).first()
+async def analyze_file(
+    filename: str, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    # Search for the file in the DB - must match owner!
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.original_filename == filename,
+        models.EEGFile.user_id == user_id
+    ).first()
     if not eeg_file:
         raise HTTPException(status_code=404, detail="File not found")
     
@@ -41,27 +52,53 @@ async def analyze_file(filename: str, db: Session = Depends(get_db)):
 
 
 @router.get("/metadata")
-async def get_file_metadata(file_id: int, db: Session = Depends(get_db)):
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+async def get_file_metadata(
+    file_id: int, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="File not found")
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
     return eeg_file
 
 @router.get("/quality")
-async def get_signal_quality(file_id: int, db: Session = Depends(get_db)):
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+async def get_signal_quality(
+    file_id: int, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="File not found")
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
     
     raw = read_eeg_file(eeg_file.file_path)
     quality = check_signal_quality(raw)
     return quality
 
 @router.post("/fft")
-async def get_fft(file_id: int, channel: str, db: Session = Depends(get_db)):
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+async def get_fft(
+    file_id: int, 
+    channel: str, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
+    
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="File not found")
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
     
     # Check if filtered data exists in cache
     try:
@@ -82,19 +119,38 @@ async def get_fft(file_id: int, channel: str, db: Session = Depends(get_db)):
     return fft_res
 
 @router.post("/detect-interference")
-async def run_interference_detection(file_id: int, db: Session = Depends(get_db)):
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+async def run_interference_detection(
+    file_id: int, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
+    
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="File not found")
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
     
     raw = read_eeg_file(eeg_file.file_path)
     return detect_interference(raw)
 
 @router.get("/raw-preview")
-async def get_raw_preview(file_id: int, channel: str = None, db: Session = Depends(get_db)):
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+async def get_raw_preview(
+    file_id: int, 
+    channel: str = None, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
+    
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="File not found")
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
     
     raw = read_eeg_file(eeg_file.file_path)
     
@@ -108,10 +164,19 @@ async def get_raw_preview(file_id: int, channel: str = None, db: Session = Depen
         return {"times": times.tolist(), "data": data[0].tolist(), "channel": raw.ch_names[0]}
 
 @router.get("/multi-channel")
-async def get_multi_channel(file_id: int, db: Session = Depends(get_db)):
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+async def get_multi_channel(
+    file_id: int, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
+    
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="File not found")
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
     
     # Use filtered data if available
     try:
@@ -132,7 +197,20 @@ async def get_multi_channel(file_id: int, db: Session = Depends(get_db)):
     return {"times": times.tolist(), "channels": channels_data}
 
 @router.get("/final-analysis")
-async def get_final_analysis(file_id: int, db: Session = Depends(get_db)):
+async def get_final_analysis(
+    file_id: int, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    # Verify ownership of the file
+    file_exists = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
+    if not file_exists:
+        raise HTTPException(status_code=404, detail="File not found or unauthorized")
+
     res = db.query(models.AnalysisResult).filter(models.AnalysisResult.eeg_file_id == file_id).first()
     if not res:
         # Return dummy or calculate
@@ -152,8 +230,16 @@ async def get_final_analysis(file_id: int, db: Session = Depends(get_db)):
     }
 
 @router.get("/compare")
-async def compare_signals(file_id: int, db: Session = Depends(get_db)):
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+async def compare_signals(
+    file_id: int, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
     if not eeg_file:
         raise HTTPException(status_code=404, detail="File not found")
         
@@ -190,7 +276,19 @@ async def compare_signals(file_id: int, db: Session = Depends(get_db)):
     }
 
 @router.get("/download")
-async def download_file(file_id: int, format: str = "edf", db: Session = Depends(get_db)):
+async def download_file(
+    file_id: int, 
+    format: str = "edf", 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
+    if not eeg_file:
+         raise HTTPException(status_code=404, detail="File not found or unauthorized")
     from fastapi.responses import FileResponse
     import os
     import tempfile
@@ -272,11 +370,22 @@ class SaveProcessedParams(BaseModel):
     format: Optional[str] = "edf"
 
 @router.post("/save-processed")
-async def save_processed_file(params: SaveProcessedParams, db: Session = Depends(get_db)):
+async def save_processed_file(
+    params: SaveProcessedParams, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    user_id = current_user.get("user_id")
     file_id = params.file_id
-    eeg_file = db.query(models.EEGFile).filter(models.EEGFile.id == file_id).first()
+    
+    # Verify ownership of the original file
+    eeg_file = db.query(models.EEGFile).filter(
+        models.EEGFile.id == file_id,
+        models.EEGFile.user_id == user_id
+    ).first()
+    
     if not eeg_file:
-        raise HTTPException(status_code=404, detail="Original file not found")
+        raise HTTPException(status_code=404, detail="Original file not found or unauthorized")
     
     # Try to get from cache
     from routers.filter import get_filtered_cache
@@ -301,7 +410,6 @@ async def save_processed_file(params: SaveProcessedParams, db: Session = Depends
     
     try:
         # Export to disk (MNE or external libs)
-        # We use a temporary file first then move to uploads to avoid issues
         with tempfile.NamedTemporaryFile(suffix=f".{format_ext}", delete=False) as tmp:
             tmp_path = tmp.name
             
@@ -324,6 +432,7 @@ async def save_processed_file(params: SaveProcessedParams, db: Session = Depends
         
         new_eeg_file = models.EEGFile(
             project_id=eeg_file.project_id,
+            user_id=user_id, # Set absolute owner!
             file_path=new_file_path,
             original_filename=new_filename,
             file_type=f".{format_ext}",
@@ -336,14 +445,11 @@ async def save_processed_file(params: SaveProcessedParams, db: Session = Depends
         db.refresh(new_eeg_file)
         
         # Create AnalysisResult record
-        # Use provided quality score or defaults
         snr_imp = 0.0
         try:
-             # Basic heuristic if we can't calculate easily
              snr_imp = 84.0 # For demo/default
         except: pass
         
-        # Save both before/after context by storing original file_id in filter_settings
         extended_settings = params.filter_settings.copy() if params.filter_settings else {}
         extended_settings["original_file_id"] = file_id
         
@@ -356,7 +462,6 @@ async def save_processed_file(params: SaveProcessedParams, db: Session = Depends
         db.add(analysis_res)
         db.commit()
 
-        
         return {
             "status": "success",
             "message": "Processed file saved successfully",

@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit;
 public class ApiClient {
 
     // Synchronized with RetrofitClient for physical device testing
-    private static final String BASE_URL = "http://180.235.121.253:8155/";
+    private static final String BASE_URL = "http://10.89.232.103:8000/";
     private static Retrofit retrofit = null;
 
     public static Retrofit getClient() {

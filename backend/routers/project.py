@@ -63,6 +63,8 @@ async def list_projects(
     current_user: dict = Depends(get_current_user)
 ):
     user_id = current_user.get("user_id")
+    if user_id is None:
+        return {"projects": []}
     projects = db.query(models.Project)\
         .filter(models.Project.user_id == user_id)\
         .order_by(models.Project.created_at.desc())\

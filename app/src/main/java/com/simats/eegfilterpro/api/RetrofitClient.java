@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 public class RetrofitClient {
     
     // Base URL for Android emulator or physical device on the same Wi-Fi
-    public static final String BASE_URL = "http://180.235.121.253:8155/";
+    public static final String BASE_URL = "http://10.89.232.103:8000/";
     
     private static RetrofitClient instance;
     private final ApiService apiService;

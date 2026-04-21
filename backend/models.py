@@ -33,7 +33,8 @@ class Project(Base):
 class EEGFile(Base):
     __tablename__ = "eeg_files"
     id = Column(Integer, primary_key=True, index=True)
-    project_id = Column(Integer, ForeignKey("projects.id"))
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True) # NEW: Track owner
     file_path = Column(String(255), nullable=False)
     original_filename = Column(String(255), nullable=False)
     file_type = Column(String(50)) # .edf, .bdf, .set
@@ -41,7 +42,9 @@ class EEGFile(Base):
     duration = Column(Float)
     channels = Column(JSON) # List of channel names
     uploaded_at = Column(DateTime, default=datetime.datetime.utcnow)
+    
     project = relationship("Project", back_populates="eeg_files")
+    owner = relationship("User") # Relationship to owner
     analysis_results = relationship("AnalysisResult", back_populates="eeg_file", cascade="all, delete-orphan")
 
 class AnalysisResult(Base):

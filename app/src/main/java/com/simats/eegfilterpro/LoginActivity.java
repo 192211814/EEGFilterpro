@@ -70,6 +70,7 @@ public class LoginActivity extends AppCompatActivity {
                         // Clear old session data
                         getSharedPreferences("ProfilePrefs", MODE_PRIVATE).edit().clear().apply();
                         getSharedPreferences("AuthPrefs", MODE_PRIVATE).edit().clear().apply();
+                        com.simats.eegfilterpro.utils.StorageUtils.clearSavedFiles(LoginActivity.this);
 
                         // Save new token
                         if (authResponse.token != null) {

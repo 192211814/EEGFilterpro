@@ -1,4 +1,5 @@
-export const API_BASE_URL = `http://180.235.121.253:8155`;
+const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+export const API_BASE_URL = isLocalhost ? `http://localhost:8000` : `http://10.89.232.103:8000`;
 
 export async function loginUser(email, password) {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {

@@ -30,4 +30,9 @@ public class StorageUtils {
         }
         return new ArrayList<>(Arrays.asList(savedFiles.split(",")));
     }
+
+    public static void clearSavedFiles(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        prefs.edit().clear().apply();
+    }
 }

@@ -9,9 +9,9 @@ BASE_URL = "http://localhost:8000"
 def test_signup():
     """Test user signup."""
     print("\n=== Testing Signup ===")
-    url = f"{BASE_URL}/auth/signup"
+    url = f"{BASE_URL}/auth/register"
     data = {
-        "username": "testuser",
+        "name": "testuser",
         "email": "test@example.com",
         "password": "Test123!"
     }

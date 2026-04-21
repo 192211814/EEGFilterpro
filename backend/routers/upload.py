@@ -15,12 +15,22 @@ if not os.path.exists(UPLOAD_DIR):
     os.makedirs(UPLOAD_DIR)
 
 @router.post("/upload")
-async def upload_eeg(project_id: Optional[int] = None, file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def upload_eeg(
+    project_id: Optional[int] = None, 
+    file: UploadFile = File(...), 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user) # Require auth
+):
+    user_id = current_user.get("user_id")
+    
     # Validate project if provided
     if project_id:
-        project = db.query(models.Project).filter(models.Project.id == project_id).first()
+        project = db.query(models.Project).filter(
+            models.Project.id == project_id,
+            models.Project.user_id == user_id
+        ).first()
         if not project:
-            raise HTTPException(status_code=404, detail="Project not found")
+            raise HTTPException(status_code=404, detail="Project not found or unauthorized")
 
 
     # Validate file extension
@@ -43,6 +53,7 @@ async def upload_eeg(project_id: Optional[int] = None, file: UploadFile = File(.
         # Save to database
         eeg_file = models.EEGFile(
             project_id=project_id,
+            user_id=user_id, # Link to owner
             file_path=file_path,
             original_filename=file.filename,
             file_type=ext,
@@ -75,8 +86,12 @@ async def list_files(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    query = db.query(models.EEGFile).join(models.Project, models.EEGFile.project_id == models.Project.id)
-    query = query.filter(models.Project.user_id == current_user['user_id'])
+    user_id = current_user.get("user_id")
+    if user_id is None:
+        return {"files": [], "count": 0}
+    
+    # Filter by user_id directly
+    query = db.query(models.EEGFile).filter(models.EEGFile.user_id == user_id)
     
     if project_id:
         query = query.filter(models.EEGFile.project_id == project_id)

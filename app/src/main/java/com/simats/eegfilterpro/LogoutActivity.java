@@ -25,6 +25,7 @@ public class LogoutActivity extends AppCompatActivity {
             // Clear all session data on logout
             getSharedPreferences("ProfilePrefs", MODE_PRIVATE).edit().clear().apply();
             getSharedPreferences("AuthPrefs", MODE_PRIVATE).edit().clear().apply();
+            com.simats.eegfilterpro.utils.StorageUtils.clearSavedFiles(this);
 
             Intent intent = new Intent(LogoutActivity.this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
